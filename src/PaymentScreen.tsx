@@ -22,10 +22,6 @@ import {
 import LogsViewer from './LogsViewer';
 import { LogsManager, LogType } from './LogsManager';
 
-declare const process: { env?: { AMWAL_SECURE_HASH?: string } } | undefined;
-
-const DEFAULT_SECURE_HASH = process.env.AMWAL_SECURE_HASH || '';
-
 interface ModalPickerProps {
   visible: boolean;
   selectedValue: string | undefined;
@@ -120,7 +116,7 @@ export const PaymentScreen: React.FC = () => {
     merchantId: '84131',
     terminalId: '811018',
     amount: '1',
-    secureHash: DEFAULT_SECURE_HASH,
+    secureHash: '',
     merchantReference: '1234',
      onCustomerId(customerId) {
       setCustomerId(customerId);
@@ -143,7 +139,7 @@ export const PaymentScreen: React.FC = () => {
       if (!config.secureHash?.trim()) {
         Alert.alert(
           'Merchant Key Required',
-          'Please enter your merchant Secure Hash key from the Amwal Pay merchant portal (or set AMWAL_SECURE_HASH when bundling) before starting a payment.',
+          'Please enter your merchant Secure Hash key from the Amwal Pay merchant portal before starting a payment.',
         );
         LogsManager.addLog(
           'Payment initialization failed: Merchant Secure Hash key is empty',

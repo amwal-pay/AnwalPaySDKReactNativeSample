@@ -80,7 +80,7 @@ The example demonstrates:
 ## Configuration
 
 Obtain your Merchant ID, Terminal ID, and Secure Hash key from the Amwal Pay merchant portal (or Amwal Pay onboarding support for SIT/UAT credentials).
-Enter the Secure Hash key in the example app at runtime, or set `AMWAL_SECURE_HASH` when bundling to prefill it at build time.
+Enter the Secure Hash key in the example app at runtime before starting a payment.
 
 Edit the payment configuration in `src/PaymentScreen.tsx` to customize:
 - Merchant ID

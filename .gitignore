@@ -30,6 +30,8 @@ local.properties
 .cxx/
 *.keystore
 !debug.keystore
+*.jks
+key.properties
 
 # node.js
 node_modules/
