@@ -22,6 +22,10 @@ import {
 import LogsViewer from './LogsViewer';
 import { LogsManager, LogType } from './LogsManager';
 
+declare const process: { env?: { AMWAL_SECURE_HASH?: string } } | undefined;
+
+const DEFAULT_SECURE_HASH = process.env.AMWAL_SECURE_HASH || '';
+
 interface ModalPickerProps {
   visible: boolean;
   selectedValue: string | undefined;
@@ -116,8 +120,7 @@ export const PaymentScreen: React.FC = () => {
     merchantId: '84131',
     terminalId: '811018',
     amount: '1',
-    secureHash:
-      '8570CEED656C8818E4A7CE04F22206358F272DAD5F0227D322B654675ABF8F83',
+    secureHash: DEFAULT_SECURE_HASH,
     merchantReference: '1234',
      onCustomerId(customerId) {
       setCustomerId(customerId);
@@ -136,19 +139,34 @@ export const PaymentScreen: React.FC = () => {
   const handleInitializePayment = async () => {
     try {
       LogsManager.addLog('Starting payment initialization', LogType.INFO);
-      
+
+      if (!config.secureHash?.trim()) {
+        Alert.alert(
+          'Merchant Key Required',
+          'Please enter your merchant Secure Hash key from the Amwal Pay merchant portal (or set AMWAL_SECURE_HASH when bundling) before starting a payment.',
+        );
+        LogsManager.addLog(
+          'Payment initialization failed: Merchant Secure Hash key is empty',
+          LogType.ERROR,
+        );
+        return;
+      }
+
       if (!isConfigValid()) {
         Alert.alert('Error', 'Please fill in all required fields');
         LogsManager.addLog('Payment initialization failed: Invalid configuration', LogType.ERROR);
         return;
       }
-      
+
       LogsManager.addLog(`Initializing payment with merchant: ${config.merchantId}`, LogType.INFO);
-      
-      config.customerId = customerId;
+
       const amwalPay = AmwalPaySDK.getInstance();
-      await amwalPay.startPayment(config as AmwalPayConfig);
-      
+      await amwalPay.startPayment({
+        ...config,
+        secureHash: config.secureHash.trim(),
+        customerId,
+      } as AmwalPayConfig);
+
       LogsManager.addLog('Payment SDK started successfully', LogType.INFO);
     } catch (e) {
       Alert.alert('Error', 'Error starting payment');
@@ -160,7 +178,7 @@ export const PaymentScreen: React.FC = () => {
   const isConfigValid = (): boolean => {
     return Boolean(
       config.environment &&
-        config.secureHash &&
+        config.secureHash?.trim() &&
         config.currency &&
         config.amount &&
         config.merchantId &&
@@ -217,8 +235,13 @@ export const PaymentScreen: React.FC = () => {
           style={styles.input}
           value={config.secureHash}
           onChangeText={(value) => setConfig({ ...config, secureHash: value })}
-          placeholder="Enter Secure Hash"
+          placeholder="Enter merchant Secure Hash key"
         />
+        {!config.secureHash?.trim() && (
+          <Text style={styles.helperText}>
+            Merchant Secure Hash key is required to start a payment.
+          </Text>
+        )}
 
         <Text style={styles.label}>Currency</Text>
         <TouchableOpacity
@@ -374,6 +397,12 @@ const styles = StyleSheet.create({
     padding: 12,
     marginBottom: 16,
     fontSize: 16,
+  },
+  helperText: {
+    color: '#b00020',
+    fontSize: 13,
+    marginTop: -10,
+    marginBottom: 16,
   },
   button: {
     backgroundColor: '#007AFF',
